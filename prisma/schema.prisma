@@ -22,7 +22,7 @@ model Account {
   user     User          @relation(fields: [userId], references: [id])
   outgoing Transaction[] @relation("from")
   incoming Transaction[] @relation("to")
-
+  
   @@map("accounts")
 }
 
@@ -30,7 +30,7 @@ model Transaction {
   id            Int               @id @default(autoincrement())
   accountFromId Int?              @map("account_from")
   accountToId   Int?              @map("account_to")
-  amount        Float
+  amount        Decimal           @db.decimal(18,2)
   status        TransactionStatus
   parentId      Int?              @map("parent_id")
   createdAt     DateTime          @map("created_at") @db.Timestamptz(3)
@@ -38,7 +38,8 @@ model Transaction {
   accountTo     Account?          @relation("to", fields: [accountToId], references: [id])
   parent        Transaction?      @relation("parent", fields: [parentId], references: [id])
   children      Transaction[]     @relation("parent")
-
+  idempotencyKey String           @unique
+  
   @@map("transactions")
 }
 
@@ -46,6 +47,6 @@ enum TransactionStatus {
   HELD
   COMPLETED
   FAILED
-
+  
   @@map("transaction_status")
 }
