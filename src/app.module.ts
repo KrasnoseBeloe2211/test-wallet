@@ -4,6 +4,9 @@ import { Module } from '@nestjs/common';
 import { GraphQLModule } from '@nestjs/graphql';
 import { AppResolver } from './app.resolver.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { WalletModule } from './wallet/wallet.module.js';
+import { UserModule } from './users/users.module.js';
+import { jsonObjScalar } from './utils/json.scalar.js';
 
 @Module({
   imports: [
@@ -11,10 +14,14 @@ import { PrismaModule } from './prisma/prisma.module.js';
       driver: ApolloDriver,
       autoSchemaFile: true,
       playground: false,
+      resolvers: { JSONObject: jsonObjScalar },
       plugins: [ApolloServerPluginLandingPageLocalDefault()],
     }),
     PrismaModule,
+    WalletModule,
+    UserModule,
   ],
+
   providers: [AppResolver],
 })
 export class AppModule {}
