@@ -28,31 +28,29 @@ export class UserService {
       await this.walletService.findTransactionsByAccountIds(
         accounts.map((a) => a.id),
       );
-    const accountView = await Promise.all(
-      accounts.map(async (a) => {
-        const accountTransactions: Transaction[] = transactions.filter(
-          (t) => t.accountToId === a.id || t.accountFromId === a.id,
-        );
+    const accountView = accounts.map((a) => {
+      const accountTransactions: Transaction[] = transactions.filter(
+        (t) => t.accountToId === a.id || t.accountFromId === a.id,
+      );
 
-        const { balance, available } =
-          await this.walletService.calculateAccountBalance(
-            a.id,
-            accountTransactions,
-          );
+      const { balance, available } = this.walletService.calculateAccountBalance(
+        a.id,
+        accountTransactions,
+      );
 
-        return {
-          currency: a.currency,
-          balance: balance.toFixed(2),
-          available: available.toFixed(2),
+      return {
+        currency: a.currency,
+        balance: balance.toFixed(2),
+        available: available.toFixed(2),
 
-          transactions: accountTransactions.map((transaction) => ({
-            amount: transaction.amount.toFixed(2),
-            createdAt: transaction.createdAt,
-            status: transaction.status,
-          })),
-        };
-      }),
-    );
+        transactions: accountTransactions.map((transaction) => ({
+          amount: transaction.amount.toFixed(2),
+          createdAt: transaction.createdAt,
+          status: transaction.status,
+        })),
+      };
+    });
+
     const monthlyStats = calculateMonthlyStats(accounts, transactions);
     return { name: name, accounts: accountView, monthlyStats: monthlyStats };
   }

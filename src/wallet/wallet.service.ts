@@ -66,10 +66,10 @@ export class WalletService {
       orderBy: { createdAt: 'asc' },
     });
   }
-  async calculateAccountBalance(
+  calculateAccountBalance(
     accountId: number,
-    accountsTransactions,
-  ): Promise<IBalanceAvailable> {
+    accountsTransactions: Transaction[],
+  ): IBalanceAvailable {
     let b: Prisma.Decimal = new Prisma.Decimal(0);
     let heldsAmount: Prisma.Decimal = new Prisma.Decimal(0);
 
@@ -165,7 +165,7 @@ export class WalletService {
             ],
           },
         });
-        const { available } = await this.calculateAccountBalance(
+        const { available } = this.calculateAccountBalance(
           accountFromId,
           transactions,
         );
@@ -236,7 +236,7 @@ export class WalletService {
             ],
           },
         });
-        const { available } = await this.calculateAccountBalance(
+        const { available } = this.calculateAccountBalance(
           accountFromId,
           transactions,
         );
